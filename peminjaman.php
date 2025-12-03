@@ -95,3 +95,40 @@ if (isset($_POST['submit'])) {
     <br>
     <button type="submit" name="submit">Simpan Peminjaman</button>
 </form>
+
+<?php
+$sql = "SELECT 
+            d.peminjaman_id,
+            b.judul,
+            d.jumlah,
+            a.nama as anggota_nama
+        FROM detail_peminjaman d
+        JOIN buku b ON d.buku_id = b.id
+        JOIN peminjaman p ON d.peminjaman_id = p.id
+        JOIN anggota a ON p.anggota_id = a.id
+        ORDER BY d.peminjaman_id DESC";
+
+$result = mysqli_query($conn, $sql);
+
+if (mysqli_num_rows($result) > 0) {
+    echo "<table border='1' cellpadding='8' cellspacing='0'>
+            <tr>
+                <th>Peminjaman ID</th>
+                <th>Anggota</th>
+                <th>Buku</th>
+                <th>Jumlah</th>
+            </tr>";
+    
+    while ($row = mysqli_fetch_assoc($result)) {
+        echo "<tr>
+                <td>{$row['peminjaman_id']}</td>
+                <td>{$row['anggota_nama']}</td>
+                <td>{$row['judul']}</td>
+                <td>{$row['jumlah']}</td>
+              </tr>";
+    }
+    
+    echo "</table>";
+} else {
+    echo "<p>Belum ada detail peminjaman</p>";
+}
